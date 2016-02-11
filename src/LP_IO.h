@@ -14,8 +14,6 @@
 #ifndef _LP_IO_H
 #define _LP_IO_H
 
-using namespace std;
-
 #include <vector>
 #include <map>
 #include <iostream>
@@ -138,4 +136,4 @@ private:
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2012 05 24 at 19:26:54 GMT]
+//  [Last modified: 2016 02 11 at 20:32:12 GMT]

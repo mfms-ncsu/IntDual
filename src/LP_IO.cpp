@@ -5,11 +5,9 @@
 /// @date 2012/05/18
 /// $Id: LP_IO.cpp 30 2012-05-30 17:07:15Z mfms $
 
-using namespace std;
-
+#include <iostream>
 #include <vector>
 #include <map>
-#include <iostream>
 #include <iomanip>
 #include <sstream>
 #include <assert.h>
@@ -256,7 +254,10 @@ void LP_Reader::read_expression()
         break;
       }
     case AFTER_INT:
-      assert( is_var( last_string ) );
+      if ( ! is_var( last_string ) ) {
+        cout << "illegal variable: " << last_string << endl;
+        abort();
+      }
       coefficient = sign * coefficient;
       process_term( coefficient, last_string );
       sign = 1;
@@ -412,4 +413,4 @@ void LP_Writer::put_variable_name( unsigned int i, string name )
 {
 }
 
-//  [Last modified: 2012 05 30 at 16:44:49 GMT]
+//  [Last modified: 2016 02 11 at 20:30:59 GMT]
