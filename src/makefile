@@ -18,8 +18,8 @@ GLOBAL_HEADERS = Definitions.h makefile
 
 all: $(EXECS)
 
-IntDual: IntDual.o Rational.o IntTableau.o LP_IO.o options.o makefile
-	$(CCC) $(DFLAGS) $(OFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o options.o
+IntDual: IntDual.o Rational.o IntTableau.o LP_IO.o options.o Time.o makefile
+	$(CCC) $(DFLAGS) $(OFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o Time.o options.o
 
 lpx_converter: lpx_converter.o
 	$(CCC) -o lpx_converter lpx_converter.cpp

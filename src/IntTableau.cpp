@@ -743,10 +743,9 @@ void IntTableau::dualSimplex(int goal)
   int current_solution = getSolutionValue();
   int previous_solution = current_solution;
   int iterations_without_improvement = 0;
-#ifdef UMBRA
   double current_time = Time::getUserSeconds();
   double previous_time = current_time;
-#endif
+  double start_time = current_time;
   my_num_iterations = my_num_cuts = 0;
   while( my_outcome == DUAL_FEASIBLE
          && (iterations_without_improvement
@@ -815,6 +814,20 @@ void IntTableau::dualSimplex(int goal)
         previous_time = current_time;
       } // end, do actual trace printout
     } // end, tracing iterations
+#else
+    current_time = Time::getUserSeconds();
+    if ( current_time - previous_time >= print_frequency ) {
+        cout << "___"
+             << " cost= " <<current_solution
+             << " iter= " << my_num_iterations
+             << " iwoi= " << iterations_without_improvement
+             << " cuts= " << my_num_cuts
+             << " time= " << (current_time - start_time)
+             << " max_denom= " << Rational::getMaxDenominator()
+             << " goal= " << goal
+             << endl;
+        previous_time = current_time;
+    }
 #endif
   } // end, while doing pivot steps
     // counted one iteration too many if last iteration was only used to show
@@ -963,4 +976,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2012 06 06 at 16:26:55 GMT]
+//  [Last modified: 2016 02 11 at 21:08:26 GMT]
