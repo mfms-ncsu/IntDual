@@ -1,0 +1,67 @@
+/// @file Definitions.h
+/// @brief a variety of global definitions for int-dual implementation
+/// @author Matt Stallmann
+/// @date 2012/05/17
+/// $Id: Definitions.h 33 2012-06-06 16:42:59Z mfms $
+
+#ifndef _DEFINITIONS_H
+#define _DEFINITIONS_H
+
+using namespace std;
+
+#include<vector>
+#include<string>
+
+typedef long long int RATIONAL_TYPE;
+typedef unsigned long long int UNSIGNED_RATIONAL_TYPE;
+const RATIONAL_TYPE RATIONAL_MAX = LLONG_MAX;
+const UNSIGNED_RATIONAL_TYPE UNSIGNED_RATIONAL_MAX = ULLONG_MAX;
+
+typedef long long int tableau_entry_type;
+const tableau_entry_type TABLEAU_ENTRY_MAX = LONG_LONG_MAX;
+const tableau_entry_type TABLEAU_ENTRY_MIN = LONG_LONG_MIN;
+
+typedef vector< tableau_entry_type > tableau_vector;
+
+typedef tableau_vector::const_iterator const_tableau_vector_iterator;
+
+typedef vector< tableau_vector > tableau_matrix;
+
+typedef vector< string > name_vector;
+
+enum label_type {
+  /// 0-th row or column in tableau
+  COST,
+  /// represents a variable in the problem
+  VARIABLE,
+  /// represents a constraint
+  CONSTRAINT,
+  /// added as a cut
+  CUT,
+  /// uninitialized
+  ERROR 
+};
+
+/// Used to create headers for both rows (constraints) and columns
+/// (variables); if no name exists the corresponding string is empty
+typedef struct {
+  label_type label;
+  string name;
+} HEADER;
+
+/// maximum number of entries to print (during trace printing)
+const unsigned PRINT_LIMIT = 20;
+/// width for printing numerical values (during trace printing)
+const unsigned NUMBER_WIDTH = 3;
+/// width for printing header tags: the width for a variable will turn out
+/// to be TAG_WIDTH-1; a space needs to be left between the name and number
+/// of a variable
+const unsigned TAG_WIDTH = 3;
+
+#endif // _DEFINITIONS_H
+
+// Local Variables: ***
+// mode:c++ ***
+// End: ***
+
+//  [Last modified: 2012 06 06 at 16:38:27 GMT]
