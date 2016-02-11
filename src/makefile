@@ -3,23 +3,28 @@
 ## $Id: makefile 27 2012-05-28 21:58:43Z mfms $
 
 CCC = g++
-CFLAGS = -g -Wall -O3
-DFLAGS =					# debugging flags (to be set on the command line)
-LFLAGS = -O3
+CFLAGS = -g -Wall
+OFLAGS = -O3 # optimization flags, can be changed (e.g., need to be erased for debugging
+DFLAGS =	 # debugging flags (to be set on the command line)
 
-EXECS = IntDual
+EXECS = IntDual lpx_converter
 TEST_EXECS = test_LP_IO
 TESTS = test_LP_IO test_IntDual
 
 GLOBAL_HEADERS = Definitions.h makefile
 
 .cpp.o:
-	$(CCC) $(CFLAGS) $(DFLAGS) -c $<
+	$(CCC) $(CFLAGS) $(DFLAGS) $(OFLAGS) -c $<
 
 all: $(EXECS)
 
 IntDual: IntDual.o Rational.o IntTableau.o LP_IO.o options.o makefile
-	$(CCC) $(DFLAGS) $(LFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o options.o
+	$(CCC) $(DFLAGS) $(OFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o options.o
+
+lpx_converter: lpx_converter.o
+	$(CCC) -o lpx_converter lpx_converter.cpp
+
+lpx_converter.o: lpx_converter.cpp
 
 test_LP_IO: test_LP_IO.o LP_IO.o
 	$(CCC) $(DFLAGS) $(LFLAGS) -o test_LP_IO test_LP_IO.o LP_IO.o
