@@ -6,11 +6,12 @@
 #ifndef TIME_H
 #define TIME_H
 
-using namespace std;
-
 #include<iostream>
 #include<sys/time.h>
 #include<sys/resource.h>
+
+using std::cerr;
+using std::endl;
 
 /// Encapsulates global timing information based on user time in getrusage()
 class Time {
@@ -84,4 +85,4 @@ class Timer {
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2012 05 28 at 17:28:16 GMT]
+//  [Last modified: 2017 04 21 at 15:57:23 GMT]

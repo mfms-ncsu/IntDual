@@ -4,13 +4,20 @@
 ///
 /// $Id: IntDual.cpp 28 2012-05-29 20:29:53Z mfms $
 
-using namespace std;
-
 #include<stdlib.h>
 #include<iostream>
 #include<fstream>
 #include"IntTableau.h"
 #include"options.h"
+#include"Time.h"
+
+static void print_int_pair(string tag, int value) {
+  cout << tag << '\t' << value << endl;
+}
+
+static void print_double_pair(string tag, double value) {
+  cout << tag << '\t' << value << endl;
+}
 
 int main( int argc, char * argv[] ) {
   if ( ! process_command_line( argc, argv ) ) {
@@ -23,22 +30,27 @@ int main( int argc, char * argv[] ) {
   LP_Reader lp_reader( in_stream );
   lp_reader.read();
   IntTableau T( lp_reader );
+  cerr << "Done reading" << endl;
+  print_int_pair("Variables", lp_reader.number_of_variables());
+  print_int_pair("Constraints", lp_reader.number_of_constraints());
+  print_int_pair("Nonzeros", lp_reader.number_of_nonzeros());
 #ifdef TRACE
   cout << "The tableau is:" << endl;
   T.print( cout );
 #endif
-#if 0
-  cout << "num_entries = " << T.getNumEntries()
-       << ", max_num_entries = " << T.get_max_num_entries() << endl;
-#endif
 
-  // test dual simplex algorithm (no limits)
+  Timer timer;
+  timer.start();
   T.dualSimplex( INT_MAX );
-  cout << "Dual simplex quit, "
-       << (( T.getOutcome() == IntTableau::OPTIMAL ) ?
-           "optimum found." : ( T.getOutcome() == IntTableau::INFEASIBLE ) ?
-           "infeasible." : "terminated." ) << endl; 
-  cout << " cost = " << T.getSolutionValue() << endl;
+  timer.stop();
+  double runtime = timer.getTotalTime();
+  print_double_pair("Runtime  ", runtime);
+  IntTableau::OutcomeType outcome =  T.getOutcome();
+  string outcome_string
+    = (outcome == IntTableau::INFEASIBLE) ? "INFEASIBLE"
+    : ((outcome == IntTableau::OPTIMAL) ? "OPTIMAL" : "DUAL_FEASIBLE");
+  cout << "Outcome \t" << outcome_string << endl;
+  print_int_pair("Objective", T.getSolutionValue());
   cout << " solution = ";
   tableau_vector tv = T.getSolution();
   cout << "[";
@@ -58,4 +70,4 @@ int main( int argc, char * argv[] ) {
   return EXIT_SUCCESS;
 }
 
-//  [Last modified: 2012 05 29 at 16:11:16 GMT]
+//  [Last modified: 2017 04 21 at 17:33:40 GMT]

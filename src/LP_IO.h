@@ -67,6 +67,9 @@ class LP_Reader {
   /// @return number of constraints
   unsigned int number_of_constraints();
 
+  /// @return number of nonzero entries in constraint matrix
+  unsigned int number_of_nonzeros();
+  
   /// @return the vector for the i-th constraint
   tableau_vector get_constraint( unsigned int i );
 
@@ -83,12 +86,14 @@ class LP_Reader {
   void print_matrix();
 
  private:
-  istream & my_stream;
-  /// variables are numbered (number is incremented each time a new one is
+  istream & my_input_stream;
+  /// variables are numbered: number is incremented each time a new one is
   /// encountered
   unsigned int variable_number;
   /// contraints are numbered, numbers correspond to row numbers
   unsigned int constraint_number;
+  /// number of terms (nonzeros) in the tableau
+  unsigned int number_of_terms;
   /// this matrix includes just the numerical values of the tableau
   tableau_matrix my_matrix;
   /// vector of constraint names
@@ -121,7 +126,7 @@ public:
   void put_variable_name( unsigned int i, string name );
 
 private:
-  ostream & my_stream;
+  ostream & my_output_stream;
   tableau_matrix my_matrix;
   /// vector of constraint names
   vector< string > constraint_names;
@@ -136,4 +141,4 @@ private:
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2016 02 11 at 20:32:12 GMT]
+//  [Last modified: 2017 04 21 at 17:08:58 GMT]

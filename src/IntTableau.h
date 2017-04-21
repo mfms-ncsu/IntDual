@@ -26,8 +26,6 @@
 #ifndef INTTABLEAU_H
 #define INTTABLEAU_H
 
-using namespace std;
-
 #include <vector>
 #include <functional>
 #include <iostream>
@@ -39,6 +37,9 @@ using namespace std;
 #include "Definitions.h"
 #include "Rational.h"
 #include "LP_IO.h"
+
+using std::unary_function;
+using std::binary_function;
 
 class IntTableau {
 
@@ -410,4 +411,4 @@ class IntTableau {
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2012 06 06 at 16:41:11 GMT]
+//  [Last modified: 2017 04 21 at 17:30:01 GMT]

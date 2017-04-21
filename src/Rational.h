@@ -9,8 +9,6 @@
 #ifndef RATIONAL_H
 #define RATIONAL_H
 
-using namespace std;
-
 #include<iostream>
 #include<stdexcept>
 #include<assert.h>
@@ -104,4 +102,4 @@ public:
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2012 05 28 at 17:27:43 GMT]
+//  [Last modified: 2017 04 21 at 15:38:38 GMT]

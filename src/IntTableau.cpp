@@ -4,8 +4,6 @@
 /// @date 2005/08/08
 /// $Id: IntTableau.cpp 33 2012-06-06 16:42:59Z mfms $
 
-using namespace std;
-
 #include<iostream>
 #include<iomanip>
 #include<stdexcept>             // overflow_error
@@ -857,7 +855,7 @@ void IntTableau::dualSimplex(int goal)
   /// accessible via getters so that there's no need to trace it here.
   if( optionPtrForAlgorithm->get("method")->getString() == "bb"
       && optionPtrForAlgorithm->get("bb_trace")->isTrue() ) {
-#endif
+#endif // UMBRA
     string outcome_string
       = (my_outcome == INFEASIBLE) ? "INF"
       : ((my_outcome == OPTIMAL) ? "OPT" : "DLF");
@@ -976,4 +974,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2016 02 11 at 21:08:26 GMT]
+//  [Last modified: 2017 04 21 at 17:22:55 GMT]

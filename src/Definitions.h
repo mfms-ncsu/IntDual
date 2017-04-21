@@ -7,10 +7,27 @@
 #ifndef _DEFINITIONS_H
 #define _DEFINITIONS_H
 
-using namespace std;
-
 #include<vector>
 #include<string>
+#include<sstream>
+#include<iostream>
+#include<iomanip>
+#include<map>
+
+using std::cout;
+using std::cerr;
+using std::endl;
+using std::ostream;
+using std::istream;
+using std::stringstream;
+using std::setw;
+using std::vector;
+using std::pair;
+using std::map;
+using std::less;
+using std::right;
+using std::string;
+using std::runtime_error;
 
 typedef long long int RATIONAL_TYPE;
 typedef unsigned long long int UNSIGNED_RATIONAL_TYPE;
@@ -64,4 +81,4 @@ const unsigned TAG_WIDTH = 3;
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2012 06 06 at 16:38:27 GMT]
+//  [Last modified: 2017 04 21 at 16:10:41 GMT]

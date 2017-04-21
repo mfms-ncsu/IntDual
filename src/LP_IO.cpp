@@ -16,11 +16,8 @@
 #include "Definitions.h"
 #include "LP_IO.h"
 
-// input string that was most recently extracted from my_stream
+// input string that was most recently extracted from my_input_stream
 static string last_string;
-
-// number/index of last variable used in the current expression
-static unsigned int last_variable;
 
 // *********
 // * Utility functions
@@ -50,22 +47,24 @@ static int string_to_int( string s )
   return sign * value;
 }
 
-/// @return true if s is a relational operator
+/// @return true if s is a relational operator; currently unable to handle
+/// strict inequalities
 static bool is_relop( string s )
 {
   return (
           s == "<="
           || s == ">="
-          || s == "<"
-          || s == ">"
+          // || s == "<"
+          // || s == ">"
           || s == "="
           );
 }
 
-/// @return true if s is 'End'
+/// @return true if there are no more constraints; this assumes that the end
+/// is aither marked by 'End' or the start of variable declarations
 static bool is_end( string s )
 {
-  return s == "End";
+  return s == "End" || s == "Binary" || s == "General";
 }
 
 /// @return true if s ends with a colon
@@ -109,9 +108,10 @@ static bool is_op( string s ) { return s == "+" || s == "-"; }
 // *********
 
 LP_Reader::LP_Reader( istream & input_stream ):
-  my_stream( input_stream ),
+  my_input_stream( input_stream ),
   variable_number( 0 ),
-  constraint_number( 0 )
+  constraint_number( 0 ),
+  number_of_terms( 0 )
 {}
 
 void LP_Reader::read()
@@ -119,13 +119,13 @@ void LP_Reader::read()
   /// @todo need to deal with comments (to be implemented later)
 
   // read comments: only allowed at the beginning for now
-  my_stream >> last_string;
+  my_input_stream >> last_string;
   while ( last_string == "\\" ) {
     string comment;
-    getline( my_stream, comment );
-    my_stream >> last_string;
+    getline( my_input_stream, comment );
+    my_input_stream >> last_string;
   }
-  // my_stream is now at the last token after the comments
+  // my_input_stream is now at the last token after the comments
 
   // keyword signaling type of objective (only minimization handled)
 #ifdef DEBUG
@@ -139,7 +139,7 @@ void LP_Reader::read()
   // read objective function - goes into row 0 with 0 in the first position
   my_matrix[ 0 ][ 0 ] = 0;
 
-  my_stream >> last_string;
+  my_input_stream >> last_string;
   // objective function could have a name
   if ( is_constraint_name( last_string ) ) {
 #ifdef DEBUG
@@ -150,7 +150,7 @@ void LP_Reader::read()
 #endif
     constraint_names[ constraint_number ]
       = extract_constraint_name( last_string );
-    my_stream >> last_string;
+    my_input_stream >> last_string;
   }
   read_expression();
 #ifdef DEBUG
@@ -166,7 +166,7 @@ void LP_Reader::read()
   // should be made more general to handle other keywords, but they may
   // violate the assumption that all vars are 0/1
   while ( true ) {
-    my_stream >> last_string;
+    my_input_stream >> last_string;
     
     if ( is_end( last_string ) ) break;
 
@@ -182,18 +182,34 @@ void LP_Reader::read()
 #endif
       constraint_names[ constraint_number ]
         = extract_constraint_name( last_string );
-      my_stream >> last_string;
+      my_input_stream >> last_string;
     }
 
     read_expression();
 
     assert( is_relop( last_string ) );
+    string relop = last_string;
     /// @todo here we are assuming last_string is ">=", if it's "<=" we need
     /// to negate everything and if it's '=' we need to create two constraints
 
     // read the integer after the relop and put it in column 0
-    my_stream >> last_string;
+    my_input_stream >> last_string;
     my_matrix[ constraint_number ][ 0 ] = string_to_int( last_string );
+    // convert <= to >=: use fact that x <= y is equivalent to -x >= -y
+    if ( relop == "<=" ) {
+      for ( int i = 0; i <= variable_number; i++ ) {
+        my_matrix[ constraint_number ][ i ] = -my_matrix[ constraint_number ][ i ];
+      }
+    }
+    // if constraint involves equality, add new <= constraint
+    else if ( relop == "=" ) {
+      constraint_number++;
+      create_new_constraint();
+      for ( int i = 0; i <= variable_number; i++ ) {
+        my_matrix[ constraint_number ][ i ]
+          = -my_matrix[ constraint_number - 1 ][ i ];
+      }
+    }
 #ifdef DEBUG
     cout << "After constraint " << constraint_number << ", matrix = " << endl;
     print_matrix();
@@ -217,8 +233,6 @@ void LP_Reader::read_expression()
   } state = START;
   int sign = 1;
   int coefficient = 1;
-
-  last_variable = 0;
 
   // in START, you can have anything
   // in AFTER_OP, you have only int or var
@@ -269,7 +283,7 @@ void LP_Reader::read_expression()
         break;
       }
     }
-    my_stream >> last_string;
+    my_input_stream >> last_string;
 #ifdef DEBUG
     cout << " end of loop: last_string = " << last_string
          << ", sign = " << sign
@@ -281,7 +295,7 @@ void LP_Reader::read_expression()
   assert( state == AFTER_VAR );
 }
 
-void LP_Reader::process_term( int coefficient, string variable)
+void LP_Reader::process_term(int coefficient, string variable)
 {
 #ifdef DEBUG
   cout << "-> process_term, coefficient = " << coefficient
@@ -289,13 +303,13 @@ void LP_Reader::process_term( int coefficient, string variable)
        << ", last_string = " << last_string
        << endl;
 #endif
+  number_of_terms++;
   map<string, unsigned int>::iterator variable_map_ptr;
   variable_map_ptr = variable_map.find( variable );
   if ( variable_map_ptr != variable_map.end() ) {
     // variable already seen
     unsigned int var_num = variable_map_ptr->second;
     my_matrix[ constraint_number ][ var_num ] = coefficient;
-    if ( var_num > last_variable ) last_variable = var_num;
   }
   else {
     // new variable
@@ -348,6 +362,10 @@ unsigned int LP_Reader::number_of_constraints()
   return constraint_number;
 }
 
+unsigned int LP_Reader::number_of_nonzeros() {
+  return number_of_terms;
+}
+
 tableau_vector LP_Reader::get_objective()
 {
   return my_matrix[0];
@@ -389,10 +407,11 @@ void LP_Reader::print_matrix()
 // * Writer methods
 // *********
 
-LP_Writer::LP_Writer( ostream & output_stream ): my_stream( output_stream ) {}
+LP_Writer::LP_Writer( ostream & output_stream ): my_output_stream( output_stream ) {}
 
 void LP_Writer::write()
 {
+  my_output_stream << "LP_Writer not implemented" << endl;
 }
 
 void LP_Writer::put_objective( tableau_vector objective )
@@ -411,4 +430,4 @@ void LP_Writer::put_variable_name( unsigned int i, string name )
 {
 }
 
-//  [Last modified: 2017 04 21 at 12:00:32 GMT]
+//  [Last modified: 2017 04 21 at 17:11:59 GMT]

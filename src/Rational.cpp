@@ -217,4 +217,4 @@ Rational::fractionalDistance() const {
   return retval;
 }
 
-//  [Last modified: 2012 05 23 at 20:26:52 GMT]
+//  [Last modified: 2017 04 21 at 15:50:25 GMT]
