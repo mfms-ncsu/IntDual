@@ -341,15 +341,15 @@ IntTableau::IntTableau( LP_Reader & lp_reader ):
        << endl;
 #endif
   // need to ensure that all columns are lexicographically positive, so we
-  // add a constraint of the form sum(all variables) <= number of variables;
-  // this becomes the new constraint 1 (has to be first to ensure
+  // add a constraint of the form sum(all variables) <= INT_MAX;
+  // this becomes the new constraint 1; has to be first to ensure
   // lexicographically positive
   my_num_rows++;
   my_matrix.resize( my_num_rows + 1 );
   my_matrix[ 1 ].my_label
     = header_label( CONSTRAINT, 1 );
   my_matrix[ 1 ].my_entries.resize( my_num_cols + 1, 0 );
-  my_matrix[ 1 ].my_entries[ 0 ] = my_num_cols;
+  my_matrix[ 1 ].my_entries[ 0 ] = INT_MAX;
   for( unsigned j = 1; j <= my_num_cols; ++j ) {
     my_matrix[ 1 ].my_entries[ j ] = 1;
   }
@@ -684,11 +684,11 @@ IntTableau::OutcomeType IntTableau::pivot_step() throw(runtime_error) {
       best_row_index = addCut( best_row_index, best_col_index );
 
       pivot( best_row_index, best_col_index );
-      if ( trace_iterations ) {
-        cout << "The new tableau is:" << endl;
-        print( cout );
-        cout << endl;
-      }
+      // if ( trace_iterations ) {
+      //   cout << "The new tableau is:" << endl;
+      //   print( cout );
+      //   cout << endl;
+      // }
 #ifdef DEBUG
       cout << "The new tableau is:" << endl;
       debug_print( cout );
@@ -974,4 +974,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2017 04 21 at 17:22:55 GMT]
+//  [Last modified: 2017 04 21 at 20:27:21 GMT]
