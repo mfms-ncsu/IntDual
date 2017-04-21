@@ -158,11 +158,8 @@ void LP_Reader::read()
   print_matrix();
 #endif    
 
-  // check for the phrase 'Subject To': error is not present
-  // last_string should be 'Subject'; need to check for 'To'
-  assert( last_string == "Subject" );
-  my_stream >> last_string;
-  assert( last_string == "To" );
+  // check for the phrase 'st': error if not present
+  assert( last_string == "st" );
 
   // read constraints until the end of the ILP is signaled by the keyword
   // 'End'
@@ -192,7 +189,7 @@ void LP_Reader::read()
 
     assert( is_relop( last_string ) );
     /// @todo here we are assuming last_string is ">=", if it's "<=" we need
-    /// to negate everything
+    /// to negate everything and if it's '=' we need to create two constraints
 
     // read the integer after the relop and put it in column 0
     my_stream >> last_string;
@@ -230,7 +227,7 @@ void LP_Reader::read_expression()
   // in AFTER_VAR, you must have op
   while (
          ! is_relop( last_string )
-         && last_string != "Subject"
+         && last_string != "st"
          ) {
 #ifdef DEBUG
     cout << " before switch: last_string = " << last_string
@@ -247,7 +244,8 @@ void LP_Reader::read_expression()
         break;
       }
     case AFTER_OP:
-      // either there's an integer
+      // either there's an integer or we drop down to state where a variable
+      // is expected
       if ( is_int( last_string ) ) {
         coefficient = string_to_int( last_string );
         state = AFTER_INT;
@@ -413,4 +411,4 @@ void LP_Writer::put_variable_name( unsigned int i, string name )
 {
 }
 
-//  [Last modified: 2016 02 11 at 20:30:59 GMT]
+//  [Last modified: 2017 04 21 at 12:00:32 GMT]

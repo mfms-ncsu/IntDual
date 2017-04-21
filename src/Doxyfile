@@ -4,7 +4,7 @@
 #---------------------------------------------------------------------------
 # Project related configuration options
 #---------------------------------------------------------------------------
-PROJECT_NAME           = "[0,1,2]-Survivable Network Design"
+PROJECT_NAME           = "All-Integer Dual Simplex Algorithm Implementation"
 PROJECT_NUMBER         =
 OUTPUT_DIRECTORY       = .
 CREATE_SUBDIRS         = NO
@@ -270,4 +270,4 @@ DOT_CLEANUP            = YES
 #---------------------------------------------------------------------------
 SEARCHENGINE           = YES
 
-#  [Last modified: 2012 05 24 at 18:32:40 GMT]
+#  [Last modified: 2017 04 21 at 11:38:57 GMT]

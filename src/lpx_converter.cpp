@@ -37,12 +37,6 @@ int main()
       std::cout << std::endl << current << std::endl;
       continue;
     }
-    // convert "st" to "Subject To" on a line by itself
-    if ( current == "st" ) {
-      std::cout << std::endl << "Subject To" << std::endl;
-      tokens_so_far = 0;
-      continue;
-   }
     // ignore everything starting with "Binary" or "Generals" and up to "End"
     if ( current == "Binary" || current == "Generals"
          || ( silent && current != "End" ) ) {
@@ -73,4 +67,4 @@ int main()
   return EXIT_SUCCESS;
 }
 
-//  [Last modified: 2016 02 11 at 20:13:53 GMT]
+//  [Last modified: 2017 04 21 at 11:51:37 GMT]
