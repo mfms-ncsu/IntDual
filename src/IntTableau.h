@@ -33,6 +33,7 @@
 #include <sstream>
 #include <exception>
 #include <stdexcept>
+#include <limits>
 #include <assert.h>
 #include "Definitions.h"
 #include "Rational.h"
@@ -73,7 +74,8 @@ class IntTableau {
     string my_name;
   public:
     /// creates an uninitialized header_label
-    header_label(): my_type( ERROR), my_number( UINT_MAX ) {}
+    header_label(): my_type( ERROR),
+	my_number( std::numeric_limits<unsigned int>::max() ) {}
     /// creates a header of a given type
     /// @param labels of each category are numbered in order of appearance
     /// @param name the name of the variable if type is VARIABLE
@@ -328,7 +330,7 @@ class IntTableau {
   /// Do a single pivot step
   OutcomeType pivot_step() throw(runtime_error);
 
-  void dualSimplex(int goal = INT_MAX)
+  void dualSimplex(int goal = std::numeric_limits<int>::max())
     throw(runtime_error);
 
   tableau_vector getSolution() const;

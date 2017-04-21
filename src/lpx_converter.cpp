@@ -13,6 +13,7 @@
 #include <iostream>
 #include <string>
 #include <ctype.h>
+#include <stdlib.h>
 
 // maximum number of tokens per line
 const unsigned tokens_per_line = 60;

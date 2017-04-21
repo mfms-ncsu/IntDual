@@ -9,6 +9,7 @@
 #include<stdexcept>             // overflow_error
 #include<algorithm>             // for sorting
 #include<assert.h>
+#include<limits>
 #include"Time.h"
 #include"IntTableau.h"
 #include"options.h"
@@ -166,7 +167,7 @@ IntTableau::getRowWeight(unsigned row_index, int best_weight,
 
   // increase weight by this much if there is an eligible column with no cost
   // increase
-  const int WEIGHT_INCREASE = INT_MAX / 2;
+  const int WEIGHT_INCREASE = std::numeric_limits<int>::max() / 2;
 
   /// @todo fix this rather awkward implementation with lots of code
   /// repetition.
@@ -247,7 +248,7 @@ IntTableau::getRowWeight(unsigned row_index, int best_weight,
   }
   if( row_weight < 0 ) {
     // overflow occurred
-    row_weight = INT_MAX - 1;
+    row_weight = std::numeric_limits<int>::max() - 1;
   }
 #ifdef DEBUG_RW
   cout << "<- IntTableau::getRowWeight, row_weight = " << row_weight
@@ -349,7 +350,7 @@ IntTableau::IntTableau( LP_Reader & lp_reader ):
   my_matrix[ 1 ].my_label
     = header_label( CONSTRAINT, 1 );
   my_matrix[ 1 ].my_entries.resize( my_num_cols + 1, 0 );
-  my_matrix[ 1 ].my_entries[ 0 ] = INT_MAX;
+  my_matrix[ 1 ].my_entries[ 0 ] = std::numeric_limits<int>::max();
   for( unsigned j = 1; j <= my_num_cols; ++j ) {
     my_matrix[ 1 ].my_entries[ j ] = 1;
   }
@@ -427,7 +428,7 @@ void IntTableau::addAsCol( unsigned col_index,
 
 unsigned IntTableau::getLowestWeightRow() const {
   unsigned best_row_index = 0;
-  int best_weight = INT_MAX;
+  int best_weight = std::numeric_limits<int>::max();
 #ifdef UMBRA
   string weight_option
     = optionPtrForAlgorithm->get("row_weight")->getString();
@@ -722,8 +723,8 @@ void IntTableau::dualSimplex(int goal)
   int limit_iterations_without_improvement
     = optionPtrForAlgorithm->get("iter_no_improvement")->getInt();
 #else
-  int max_iterations = INT_MAX;
-  int limit_iterations_without_improvement = INT_MAX;
+  int max_iterations = std::numeric_limits<int>::max();
+  int limit_iterations_without_improvement = std::numeric_limits<int>::max();
 #endif
 #ifdef TRACE
   cout << "The initial tableau is:" << endl;

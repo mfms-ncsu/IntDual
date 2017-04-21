@@ -13,6 +13,8 @@
 #include<iostream>
 #include<iomanip>
 #include<map>
+#include<limits>
+#include<stdexcept>
 
 using std::cout;
 using std::cerr;
@@ -31,12 +33,15 @@ using std::runtime_error;
 
 typedef long long int RATIONAL_TYPE;
 typedef unsigned long long int UNSIGNED_RATIONAL_TYPE;
-const RATIONAL_TYPE RATIONAL_MAX = LLONG_MAX;
-const UNSIGNED_RATIONAL_TYPE UNSIGNED_RATIONAL_MAX = ULLONG_MAX;
+const RATIONAL_TYPE RATIONAL_MAX = std::numeric_limits<long long int>::max();
+const UNSIGNED_RATIONAL_TYPE UNSIGNED_RATIONAL_MAX
+	 = std::numeric_limits<unsigned long long int>::max();
 
 typedef long long int tableau_entry_type;
-const tableau_entry_type TABLEAU_ENTRY_MAX = LONG_LONG_MAX;
-const tableau_entry_type TABLEAU_ENTRY_MIN = LONG_LONG_MIN;
+const tableau_entry_type TABLEAU_ENTRY_MAX
+	 = std::numeric_limits<long long int>::max();
+const tableau_entry_type TABLEAU_ENTRY_MIN
+	= std::numeric_limits<long long int>::min();
 
 typedef vector< tableau_entry_type > tableau_vector;
 

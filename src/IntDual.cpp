@@ -7,6 +7,7 @@
 #include<stdlib.h>
 #include<iostream>
 #include<fstream>
+#include<limits>
 #include"IntTableau.h"
 #include"options.h"
 #include"Time.h"
@@ -41,7 +42,7 @@ int main( int argc, char * argv[] ) {
 
   Timer timer;
   timer.start();
-  T.dualSimplex( INT_MAX );
+  T.dualSimplex( std::numeric_limits<int>::max() );
   timer.stop();
   double runtime = timer.getTotalTime();
   print_double_pair("Runtime  ", runtime);
