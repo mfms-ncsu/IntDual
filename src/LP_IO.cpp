@@ -65,7 +65,7 @@ static bool is_relop( string s )
 /// is aither marked by 'End' or the start of variable declarations
 static bool is_end( string s )
 {
-  return s == "End" || s == "Binary" || s == "General";
+  return s == "end" || s == "binary" || s == "general";
 }
 
 /// @return true if s ends with a colon
@@ -132,7 +132,7 @@ void LP_Reader::read()
 #ifdef DEBUG
   cout << "start: last_string = " << last_string << endl;
 #endif
-  assert( last_string == "Minimize" || last_string == "Min" );
+  assert( last_string == "Minimize" || last_string == "min" );
 
   constraint_number = variable_number = 0;
   create_new_constraint();
@@ -431,4 +431,4 @@ void LP_Writer::put_variable_name( unsigned int i, string name )
 {
 }
 
-//  [Last modified: 2017 04 21 at 17:11:59 GMT]
+//  [Last modified: 2018 02 22 at 16:38:17 GMT]

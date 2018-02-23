@@ -52,6 +52,7 @@ int main( int argc, char * argv[] ) {
     : ((outcome == IntTableau::OPTIMAL) ? "OPTIMAL" : "DUAL_FEASIBLE");
   cout << "Outcome \t" << outcome_string << endl;
   print_int_pair("Objective", T.getSolutionValue());
+#if 0
   cout << " solution = ";
   tableau_vector tv = T.getSolution();
   cout << "[";
@@ -61,14 +62,23 @@ int main( int argc, char * argv[] ) {
   }
   cout << " ]";
   cout << endl;
-#if 0
   cout << " num_entries = " << T.getNumEntries()
        << ", max_num_entries = " << T.get_max_num_entries() << endl;
 #endif
-  cout << " num_cuts = " << T.getNumCuts()
-       << ", num_iterations = " << T.getNumIterations() << endl;
+  print_int_pair("IntegerCuts", T.getNumCuts());
+  print_int_pair("Iterations", T.getNumIterations());
+
+  cout << "BeginSolution" << std::endl;
+  name_value_map variable_values = T.getVariableValues();
+  for ( const_name_value_iterator it = variable_values.cbegin();
+        it != variable_values.cend(); ++it ) {
+    string variable_name = (*it).first;
+    tableau_entry_type variable_value = (*it).second;
+    cout << variable_name << "\t" << variable_value << std::endl;
+  }
+  cout << "EndSolution" << std::endl;
 
   return EXIT_SUCCESS;
 }
 
-//  [Last modified: 2017 04 21 at 17:33:40 GMT]
+//  [Last modified: 2018 02 23 at 19:21:35 GMT]

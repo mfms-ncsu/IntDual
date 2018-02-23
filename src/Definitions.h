@@ -51,6 +51,11 @@ typedef vector< tableau_vector > tableau_matrix;
 
 typedef vector< string > name_vector;
 
+typedef name_vector::const_iterator const_name_vector_iterator;
+
+typedef std::map< string, tableau_entry_type > name_value_map;
+typedef name_value_map::const_iterator const_name_value_iterator;
+
 enum label_type {
   /// 0-th row or column in tableau
   COST,
@@ -86,4 +91,4 @@ const unsigned TAG_WIDTH = 3;
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2017 04 21 at 16:10:41 GMT]
+//  [Last modified: 2018 02 23 at 19:00:04 GMT]

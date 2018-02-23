@@ -904,6 +904,40 @@ tableau_vector IntTableau::getSolution() const {
   return solution;
 }
 
+name_value_map IntTableau::getVariableValues() const {
+  name_value_map solution_map;
+  // initialize all variables to have value 0,
+  // recall that variables are numbered starting at 1
+  const_name_vector_iterator it = my_variable_names.begin();
+  ++it;
+  for ( ; it != my_variable_names.end(); ++it ) {
+    solution_map[*it] = 0;
+  }
+#ifdef DEBUG
+  cout << "-> getVariableValues, printing solution loop:" << endl;
+#endif
+  for( unsigned i = 1; i <= my_num_rows; ++i ) {
+    header_label current_label = my_matrix[i].my_label; 
+#ifdef DEBUG
+    cout << "  loop iteration " << i
+         << " header = " << current_label
+         << endl;
+#endif
+    if( current_label.getType() == VARIABLE ) {
+#ifdef DEBUG
+      cout << "   variable found, value = "
+           << my_matrix[i].my_entries[0]
+           << endl;
+#endif
+      solution_map[current_label.getName()] = my_matrix[i].my_entries[0];
+    }
+  }
+#ifdef DEBUG
+  cout << "<- getVariableValues" << endl;
+#endif
+  return solution_map;
+}
+
 ostream & IntTableau::print( ostream & out ) const {
   // row labels are to the right of a | followed by entries for that row,
   // each one column width wide
@@ -975,4 +1009,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2017 04 21 at 20:27:21 GMT]
+//  [Last modified: 2018 02 23 at 19:18:30 GMT]

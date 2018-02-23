@@ -334,6 +334,7 @@ class IntTableau {
     throw(runtime_error);
 
   tableau_vector getSolution() const;
+  name_value_map getVariableValues() const;
   int getSolutionValue() const;
   OutcomeType getOutcome() const { return my_outcome; }
   int getNumIterations() const { return my_num_iterations; }
@@ -413,4 +414,4 @@ class IntTableau {
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2017 04 21 at 17:30:01 GMT]
+//  [Last modified: 2018 02 23 at 19:01:13 GMT]

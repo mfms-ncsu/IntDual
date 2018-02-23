@@ -33,14 +33,14 @@ int main()
       std::cout << current << " ";
       continue;
     }
-    // start a new line before Min and add one after
-    if ( current == "Min" ) {
+    // start a new line before min and add one after
+    if ( current == "min" ) {
       std::cout << std::endl << current << std::endl;
       continue;
     }
-    // ignore everything starting with "Binary" or "Generals" and up to "End"
-    if ( current == "Binary" || current == "Generals"
-         || ( silent && current != "End" ) ) {
+    // ignore everything starting with "binary" or "general" and up to "end"
+    if ( current == "binary" || current == "general"
+         || ( silent && current != "end" ) ) {
       silent = true;
       continue;
     }
@@ -68,4 +68,4 @@ int main()
   return EXIT_SUCCESS;
 }
 
-//  [Last modified: 2017 04 21 at 15:50:24 GMT]
+//  [Last modified: 2018 02 23 at 15:05:49 GMT]
