@@ -4,6 +4,7 @@
 /// @date 2005/08/08
 /// $Id: IntTableau.cpp 33 2012-06-06 16:42:59Z mfms $
 
+#include<stdio.h>               // so fprintf can be used for trace printout
 #include<iostream>
 #include<iomanip>
 #include<stdexcept>             // overflow_error
@@ -540,28 +541,33 @@ unsigned IntTableau::addCut( unsigned pivot_row_index,
   cout << " cut fraction = " << h << endl;
 #endif
   if( h.lessThan(Rational::ONE()) && ! h.equalTo(Rational::ZERO()) ) {
-    if ( trace_iterations ) {
-      cout << " Adding a cut, fraction = " << h << endl;
 #ifdef DEBUG
-      debug_print( cout );
+    cout << " Adding a cut, fraction = " << h << endl;
+    debug_print( cout );
 #endif
-    }
     tableau_vector pivot_row_vector = my_matrix[ pivot_row_index ].my_entries;
     tableau_vector cut_row_vector = makeCut( h, pivot_row_vector );
-    if ( trace_iterations ) {
-      cout << " pivot row = " << pivot_row_vector << endl;
-      cout << "   cut row = " << cut_row_vector << endl;
-    }
     ++my_num_rows;
     ++my_num_cuts;
     my_matrix.push_back( matrix_row(header_label( CUT, my_num_cuts ),
                                     cut_row_vector) );
     pivot_row_index = my_num_rows;
-    if ( trace_iterations ) {
-      cout << "New pivot = [" << pivot_row_index
-           << ", " << pivot_col_index
-           << "]: " << my_matrix[ pivot_row_index ].my_entries[ pivot_col_index ]
-           << endl;
+#ifdef DEBUG
+    cout << "New pivot = [" << pivot_row_index
+         << ", " << pivot_col_index
+         << "]: " << my_matrix[ pivot_row_index ].my_entries[ pivot_col_index ]
+         << endl;
+#endif
+    /// @todo print the remaining information (make it global)
+    if ( trace_cuts ) {
+      fprintf(stderr, "___ cost= %3d iter= %5d cuts= %4d"
+              " max_denom= %5llu /cut\n",
+              getSolutionValue(),
+              my_num_iterations,
+              //iterations_without_improvement,
+              my_num_cuts,
+              //            (current_time - start_time),
+              Rational::getMaxDenominator());
     }
   } // really added a cut
 #ifdef DEBUG
@@ -590,10 +596,10 @@ void IntTableau::pivot( unsigned pivot_row_index, unsigned pivot_col_index )
   my_matrix[ pivot_row_index ].my_entries[ pivot_col_index ] = 0;
   tableau_vector pivot_row_vector = my_matrix[ pivot_row_index ].my_entries;
   tableau_vector pivot_col_vector = getColVector( pivot_col_index );
-  if ( trace_iterations ) {
-    cout << " pivot row vector is:\n" << pivot_row_vector << endl;
-    cout << " pivot column vector is:\n" << pivot_col_vector << endl;
-  }
+#ifdef DEBUG
+  cout << " pivot row vector is:\n" << pivot_row_vector << endl;
+  cout << " pivot column vector is:\n" << pivot_col_vector << endl;
+#endif
   // since the pivot always has value -1 in this algorithm, dividing by it
   // is equivalent to doing negation
   negate<tableau_entry_type> do_negation;
@@ -679,21 +685,16 @@ IntTableau::OutcomeType IntTableau::pivot_step() throw(runtime_error) {
     }
     else { // neither optimal nor infeasible
 
-      if ( trace_iterations ) {
-        cout << " pivot is [" << best_row_index
-             << ", " << best_col_index << "]: "
-             << my_matrix[ best_row_index ].my_entries[ best_col_index ]
-             << endl;
-      }
+#ifdef DEBUG
+      cout << " pivot is [" << best_row_index
+           << ", " << best_col_index << "]: "
+           << my_matrix[ best_row_index ].my_entries[ best_col_index ]
+           << endl;
+#endif
 
       best_row_index = addCut( best_row_index, best_col_index );
 
       pivot( best_row_index, best_col_index );
-      // if ( trace_iterations ) {
-      //   cout << "The new tableau is:" << endl;
-      //   print( cout );
-      //   cout << endl;
-      // }
 #ifdef DEBUG
       cout << "The new tableau is:" << endl;
       debug_print( cout );
@@ -711,15 +712,6 @@ IntTableau::OutcomeType IntTableau::pivot_step() throw(runtime_error) {
 
 void IntTableau::dualSimplex(int goal)
   throw(runtime_error) {
-  if ( trace_iterations ) {
-    cout << " Begin dual simplex"
-         << " vars = " << my_num_cols
-         << " cnst = " << my_num_rows
-         << " goal = " << goal
-         << endl;
-    print( cout );
-    cout << endl;
-  }
 
 #ifdef UMBRA
   statisticPtrForAlgorithm->get("SimplexTime")->start();
@@ -755,12 +747,10 @@ void IntTableau::dualSimplex(int goal)
              < limit_iterations_without_improvement)
          && my_num_iterations < max_iterations
          && current_solution < goal ) {
-#if defined(UMBRA)
     if( Time::timeLimitReached() ) {
-      statisticPtrForAlgorithm->get("TimedOut")->makeTrue();
+      cout << "TimeOut" << endl;
       break;
     }
-#endif
     ++my_num_iterations;
     try {
       my_outcome = pivot_step();
@@ -819,17 +809,18 @@ void IntTableau::dualSimplex(int goal)
     } // end, tracing iterations
 #else
     current_time = Time::getUserSeconds();
-    if ( current_time - previous_time >= print_frequency ) {
-        cout << "___"
-             << " cost= " <<current_solution
-             << " iter= " << my_num_iterations
-             << " iwoi= " << iterations_without_improvement
-             << " cuts= " << my_num_cuts
-             << " time= " << (current_time - start_time)
-             << " max_denom= " << Rational::getMaxDenominator()
-             << " goal= " << goal
-             << endl;
-        previous_time = current_time;
+    if ( current_time - previous_time >= print_frequency
+         || (my_num_iterations % trace_iterations == 0
+             && my_num_iterations != 0) ) {
+      fprintf(stderr, "___ cost= %3d iter= %5d iwoi= %5d cuts= %4d"
+              " time= %6.1f max_denom= %5llu\n",
+              current_solution,
+              my_num_iterations,
+              iterations_without_improvement,
+              my_num_cuts,
+              (current_time - start_time),
+              Rational::getMaxDenominator());
+      previous_time = current_time;
     }
 #endif
   } // end, while doing pivot steps
@@ -1013,4 +1004,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2018 02 27 at 19:38:40 GMT]
+//  [Last modified: 2018 02 27 at 22:33:37 GMT]

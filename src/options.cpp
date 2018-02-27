@@ -9,10 +9,10 @@
 #include"Time.h"
 
 double time_limit = 3600;
-bool trace_iterations = false;
+int trace_iterations = std::numeric_limits<int>::max();
 bool trace_cuts = false;
-double print_frequency = 60;    // by default, print something to stderr
-                                // every minute
+double print_frequency = 3600;  // by default, print something to stderr
+                                // every hour, i.e., never if using standard timeout
 bool show_solution = false;
 string input_file_name;
 
@@ -21,9 +21,10 @@ const string usage_message =
   "where OPTIONS is a list of 0 or more of the following;\n"
   "each option has the form '-NAME=VALUE' or simply '-NAME' for booleans;\n"
   "defaults are in ()'s\n"
-  "  time              in seconds (1 hour = 3600)\n"
-  "  trace             iterations, cuts, all (no tracing)\n"
-  "  print_freq        how many seconds between progress messages (60)\n"
+  "  time=DOUBLE       timeout in seconds (1 hour = 3600)\n"
+  "  trace=N           trace message every N iterations (no tracing)\n"
+  "  trace_cuts        trace message each time there is a cut (no tracing)\n"
+  "  print_freq        how many seconds between progress messages (3600)\n"
   "  solution          print values of variables between BeginSolution and EndSolution\n"
   ;
 
@@ -53,6 +54,11 @@ bool processOptions(int argc, char * argv[]) {
     }
     Time::setTimeLimit(time_limit);
   }
+  if ( command_line.flagPresent("print_freq") )
+    print_frequency = command_line.doubleFlag("print_freq");
+  if ( command_line.flagPresent("trace") )
+       trace_iterations = command_line.intFlag("trace");
+  if ( command_line.flagPresent("trace_cuts") ) trace_cuts = true;
   if ( command_line.flagPresent("solution") ) show_solution = true;
   return true;
 }
@@ -67,4 +73,4 @@ void printOptions() {
        << endl;
 }
 
-//  [Last modified: 2018 02 27 at 19:39:41 GMT]
+//  [Last modified: 2018 02 27 at 22:09:56 GMT]

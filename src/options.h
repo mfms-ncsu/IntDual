@@ -13,7 +13,7 @@
 
 extern string input_file_name;
 extern double time_limit;       // set in options.cpp, no real need to be shared
-extern bool trace_iterations;
+extern int trace_iterations;
 extern bool trace_cuts;
 extern double print_frequency;
 extern bool show_solution;
@@ -35,4 +35,4 @@ void printOptions();
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2018 02 27 at 19:13:29 GMT]
+//  [Last modified: 2018 02 27 at 22:10:20 GMT]
