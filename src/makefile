@@ -3,7 +3,7 @@
 ## $Id: makefile 27 2012-05-28 21:58:43Z mfms $
 
 CCC = g++
-CFLAGS = -g -Wall
+CFLAGS = -g -Wall -std=c++11
 OFLAGS = -O3 # optimization flags, can be changed (e.g., need to be erased for debugging
 DFLAGS =	 # debugging flags (to be set on the command line)
 

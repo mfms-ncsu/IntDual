@@ -198,7 +198,7 @@ void LP_Reader::read()
     my_matrix[ constraint_number ][ 0 ] = string_to_int( last_string );
     // convert <= to >=: use fact that x <= y is equivalent to -x >= -y
     if ( relop == "<=" ) {
-      for ( int i = 0; i <= variable_number; i++ ) {
+      for ( unsigned i = 0; i <= variable_number; i++ ) {
         my_matrix[ constraint_number ][ i ] = -my_matrix[ constraint_number ][ i ];
       }
     }
@@ -206,7 +206,7 @@ void LP_Reader::read()
     else if ( relop == "=" ) {
       constraint_number++;
       create_new_constraint();
-      for ( int i = 0; i <= variable_number; i++ ) {
+      for ( unsigned i = 0; i <= variable_number; i++ ) {
         my_matrix[ constraint_number ][ i ]
           = -my_matrix[ constraint_number - 1 ][ i ];
       }
@@ -431,4 +431,4 @@ void LP_Writer::put_variable_name( unsigned int i, string name )
 {
 }
 
-//  [Last modified: 2018 02 22 at 16:38:17 GMT]
+//  [Last modified: 2018 02 27 at 20:05:46 GMT]
