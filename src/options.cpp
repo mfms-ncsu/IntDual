@@ -1,122 +1,70 @@
 /// @file options.h
-/// @brief command-line options are handled here and made available to the
-/// rest of the program. For simplicity, this is a module, not a class.
+/// @brief command-line options are defined here, the command line is
+/// processed, and there's a function that prints a usage message
 ///
-/// @author Matt Stallmann @date 2012/05/28
-/// <br>$Id: options.cpp 28 2012-05-29 20:29:53Z mfms $
+/// @author Matt Stallmann @date 2018/02/27
 
-#include<string>
-#include<iostream>
-#include<sstream>
-#include<float.h>
-#include<string.h>
-#include"Definitions.h"
 #include"options.h"
+#include"CmdLine.h"
+#include"Time.h"
 
-string input_file_name = "";
-/// fifteen minutes
-double time_limit = 900;
+double time_limit = 3600;
 bool trace_iterations = false;
 bool trace_cuts = false;
-string output_form = "";
-double print_frequency = DBL_MAX;
-bool verify = false;
-bool check_overflow = false;
+double print_frequency = 60;    // by default, print something to stderr
+                                // every minute
+bool show_solution = false;
+string input_file_name;
 
-bool process_command_line( int argc, char * argv[] )
-{
-  // no file present
-  if ( argc < 2 ) return false;
+const string usage_message =
+  "Usage: IntDual [OPTIONS] INPUT_FILE\n"
+  "where OPTIONS is a list of 0 or more of the following;\n"
+  "each option has the form '-NAME=VALUE' or simply '-NAME' for booleans;\n"
+  "defaults are in ()'s\n"
+  "  time              in seconds (1 hour = 3600)\n"
+  "  trace             iterations, cuts, all (no tracing)\n"
+  "  print_freq        how many seconds between progress messages (60)\n"
+  "  solution          print values of variables between BeginSolution and EndSolution\n"
+  ;
 
-  if ( argv[1][0] == '-' ) {
-    cout << "File name should not begin with '-', file name = "
-         << argv[1] << endl;
+bool processOptions(int argc, char * argv[]) {
+  CmdLine command_line(argc, argv);
+  if( command_line.numberOfFiles() != 1 ) {
+    cerr << "Should have exactly one file name on the command line." << endl;
     return false;
   }
-
-  input_file_name = argv[1];
-//   if ( strlen( argv[1] ) > max_file_name_length ) {
-//     cout << "File name is too long, limit = "
-//          << max_file_name_length ", name:" << endl;
-//     cout << argv[1] << endl;
-//     return false;
-//   }
-
-
-  //  strncpy( input_file_name, argv[1], max_file_name_length );
-    
-  int i = 2;
-  while( i < argc ) {
- 
-    if ( strcmp( argv[i], "-time_limit" ) == 0 ) {
-      i++;
-      stringstream( argv[i] ) >> time_limit;
-    } 
-
-    else if ( strcmp( argv[i], "-trace" ) == 0 ) {
-      i++;
-      if ( strcmp( argv[i], "iterations" ) == 0 ) {
-        trace_iterations = true;
-      }
-      else if ( strcmp( argv[i], "cuts" ) == 0 ) {
-        trace_cuts = true;
-      }
-      else if ( strcmp( argv[i], "all" ) == 0 ) {
-        trace_iterations = true;
-        trace_cuts = true;
-      }
-      else {
-        cout << "Unrecognized trace option: " << argv[i] << endl;
-      }
-    } // - trace
-
-    else if ( strcmp( argv[i], "-output" ) == 0 ) {
-      i++;
-      output_form = argv[i];
-      if ( output_form != "sparse"
-           && output_form != "dense" ) {
-        cout << "Unrecognized output format " << output_form << endl;
-      }
-    } // -output
-
-    else if ( strcmp( argv[i], "-print_freq" ) == 0 ) {
-      i++;
-      stringstream( argv[i] ) >> print_frequency;
-    } 
-
-    else if ( strcmp( argv[i], "-verify" ) == 0 ) {
-      i++;
-      string answer = argv[i];
-      if ( answer == "yes" ) verify = true;
-      else {
-        cout << "-verify must be followed by 'yes', actual answer was "
-             << answer << endl;
-      }
-    } // -verify
-
-    else if ( strcmp( argv[i], "-check_overflow" ) == 0 ) {
-      i++;
-      string answer = argv[i];
-      if ( answer == "yes" ) check_overflow = true;
-      else {
-        cout << "-check_overflow must be followed by 'yes', actual answer was "
-             << answer << endl;
-      }
-    } // -check_overflow
-
-    else {
-      cout << "Unrecognized option " << argv[i] << endl;
+  input_file_name = command_line.getFile(1);
+  string_set valid_args;
+  valid_args.insert("time");
+  valid_args.insert("trace");
+  valid_args.insert("trace_cuts");
+  valid_args.insert("print_freq");
+  valid_args.insert("solution");
+  if( ! command_line.flagsAreLegal(valid_args) ) {
+    return false;
+  }
+  if( command_line.flagPresent("time") ) {
+    time_limit = command_line.doubleFlag("time");
+    if( time_limit <= 0 ) {
+      cerr << "Bad time limit value "
+           << command_line.stringFlag("time")
+           << " -- should be double > 0." << endl;
       return false;
     }
-
-    i++;
-  }  // while there are still args
+    Time::setTimeLimit(time_limit);
+  }
+  if ( command_line.flagPresent("solution") ) show_solution = true;
   return true;
 }
 
-void print_usage_message()
-{
+void printUsage() {
   cout << usage_message;
 }
 
-//  [Last modified: 2017 04 21 at 15:50:24 GMT]
+void printOptions() {
+  cout << "Options: "
+       << "time=" << time_limit
+       << endl;
+}
+
+//  [Last modified: 2018 02 27 at 19:39:41 GMT]

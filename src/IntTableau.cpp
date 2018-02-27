@@ -14,6 +14,10 @@
 #include"IntTableau.h"
 #include"options.h"
 
+using std::negate;
+using std::setfill;
+using std::left;
+
 /// @todo Need to figure out how to handle all the #ifdef UMBRA code since
 /// much of it is used to define options, get statistics, and keep track of
 /// runtime
@@ -1009,4 +1013,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2018 02 23 at 19:18:30 GMT]
+//  [Last modified: 2018 02 27 at 19:38:40 GMT]

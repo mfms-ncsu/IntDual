@@ -7,7 +7,7 @@ CFLAGS = -g -Wall
 OFLAGS = -O3 # optimization flags, can be changed (e.g., need to be erased for debugging
 DFLAGS =	 # debugging flags (to be set on the command line)
 
-EXECS = IntDual lpx_converter
+EXECS = IntDual
 TEST_EXECS = test_LP_IO
 TESTS = test_LP_IO test_IntDual
 
@@ -18,13 +18,8 @@ GLOBAL_HEADERS = Definitions.h makefile
 
 all: $(EXECS)
 
-IntDual: IntDual.o Rational.o IntTableau.o LP_IO.o options.o Time.o makefile
-	$(CCC) $(DFLAGS) $(OFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o Time.o options.o
-
-lpx_converter: lpx_converter.o
-	$(CCC) -o lpx_converter lpx_converter.cpp
-
-lpx_converter.o: lpx_converter.cpp
+IntDual: IntDual.o Rational.o IntTableau.o LP_IO.o options.o Time.o CmdLine.o makefile
+	$(CCC) $(DFLAGS) $(OFLAGS) -o IntDual $(READER_OBJS) Rational.o IntTableau.o IntDual.o LP_IO.o Time.o CmdLine.o options.o
 
 test_LP_IO: test_LP_IO.o LP_IO.o
 	$(CCC) $(DFLAGS) $(LFLAGS) -o test_LP_IO test_LP_IO.o LP_IO.o
@@ -35,10 +30,9 @@ LP_IO.o: $(GLOBAL_HEADERS) LP_IO.cpp LP_IO.h
 
 IntTableau.o: IntTableau.cpp IntTableau.h Time.h Rational.h Definitions.h makefile
 
-options.o: options.cpp options.h makefile
+options.o: options.cpp options.h CmdLine.h makefile
 
-IntTableau_umbra.o: IntTableau.cpp IntTableau.h $(GLOBAL_HEADERS) $(READER_HEADERS) Time.h Rational.h makefile
-	$(CCC) $(CFLAGS) $(DFLAGS) -c -DUMBRA IntTableau.cpp -o IntTableau_umbra.o
+CmdLine.o: CmdLine.cpp CmdLine.h makefile
 
 Rational.o: Rational.cpp Rational.h Definitions.h makefile
 
