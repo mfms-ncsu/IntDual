@@ -17,6 +17,12 @@ extern int trace_iterations;
 extern bool trace_cuts;
 extern double print_frequency;
 extern bool show_solution;
+/// how to assign weights to rows when determinining a pivot row
+extern string weight_option;
+/// choose a row that increases cost, ie., the dual objective
+extern bool increase_dual_cost;
+/// how often to choose the first row, ignoring weights, 0 means never
+extern int first_frequency;
 
 /// reads command line, ensures that all the options are valid and that there
 /// is a file name present. and sets values for the options
@@ -35,4 +41,4 @@ void printOptions();
 // mode:c++ ***
 // End: ***
 
-//  [Last modified: 2018 02 27 at 22:10:20 GMT]
+//  [Last modified: 2018 03 01 at 22:11:02 GMT]

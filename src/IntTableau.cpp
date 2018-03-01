@@ -434,16 +434,6 @@ void IntTableau::addAsCol( unsigned col_index,
 unsigned IntTableau::getLowestWeightRow() const {
   unsigned best_row_index = 0;
   int best_weight = std::numeric_limits<int>::max();
-#ifdef UMBRA
-  string weight_option
-    = optionPtrForAlgorithm->get("row_weight")->getString();
-  bool increase_dual_cost
-    = optionPtrForAlgorithm->get("simple_row_choice") ->isFalse();
-#else
-  // keep it simple when testing
-  string weight_option = "none";
-  bool increase_dual_cost = false;
-#endif
 #ifdef DEBUG_RW
   cout << "-> IntTableau::getLowestWeightRow" << endl;
   cout << " strategy = " << weight_option << endl;
@@ -660,13 +650,6 @@ IntTableau::OutcomeType IntTableau::pivot_step() throw(runtime_error) {
     cout << "-> IntTableau::pivot_step..." << endl;
 #endif
   unsigned best_row_index;
-#ifdef UMBRA
-  int first_frequency
-    = optionPtrForAlgorithm->get("first_row_freq")->getInt();
-#else
-  int first_frequency = 1; // tracing small examples is easier if always
-  // picking first eligible row
-#endif
   if( first_frequency != 0
       && my_num_iterations % first_frequency == 0 ) {
     best_row_index = getFirstRow();
@@ -1004,4 +987,4 @@ ostream & IntTableau::debug_print( ostream & out, bool print_cols ) const {
   return out;
 }
 
-//  [Last modified: 2018 02 27 at 22:33:37 GMT]
+//  [Last modified: 2018 03 01 at 22:19:00 GMT]

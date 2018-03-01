@@ -9,6 +9,9 @@
 #include"Time.h"
 
 double time_limit = 3600;
+string weight_option = "eligible_cols";
+bool increase_dual_cost = true;
+int first_frequency = 0;
 int trace_iterations = std::numeric_limits<int>::max();
 bool trace_cuts = false;
 double print_frequency = 3600;  // by default, print something to stderr
@@ -22,6 +25,13 @@ const string usage_message =
   "each option has the form '-NAME=VALUE' or simply '-NAME' for booleans;\n"
   "defaults are in ()'s\n"
   "  time=DOUBLE       timeout in seconds (1 hour = 3600)\n"
+  "  row_weight=STRING how to choose pivot row\n"
+  "                      eligible_cols (default) - minimize number of eligible columns\n"
+  "                      nonzeros - minimize nonzeros\n"
+  "                      weighted_nz - minimize total abs. val. of nonzeros\n"
+  "                      none - treat all rows equally\n"
+  "  simple_row_choice pick first eligible row (instead of increasing dual cost)\n"
+  "  first_row_freq=INT how often to choose the first eligible row (default 0 means never)\n"
   "  trace=N           trace message every N iterations (no tracing)\n"
   "  trace_cuts        trace message each time there is a cut (no tracing)\n"
   "  print_freq        how many seconds between progress messages (3600)\n"
@@ -37,6 +47,9 @@ bool processOptions(int argc, char * argv[]) {
   input_file_name = command_line.getFile(1);
   string_set valid_args;
   valid_args.insert("time");
+  valid_args.insert("row_weight");
+  valid_args.insert("simple_row_choice");
+  valid_args.insert("first_row_freq");
   valid_args.insert("trace");
   valid_args.insert("trace_cuts");
   valid_args.insert("print_freq");
@@ -54,10 +67,16 @@ bool processOptions(int argc, char * argv[]) {
     }
     Time::setTimeLimit(time_limit);
   }
+  if ( command_line.flagPresent("row_weight") )
+    weight_option = command_line.stringFlag("row_weight");
+  if ( command_line.flagPresent("simple_row_choice") )
+    increase_dual_cost = false;
+  if ( command_line.flagPresent("first_row_freq") )
+    first_frequency = command_line.intFlag("first_row_freq");
   if ( command_line.flagPresent("print_freq") )
     print_frequency = command_line.doubleFlag("print_freq");
   if ( command_line.flagPresent("trace") )
-       trace_iterations = command_line.intFlag("trace");
+    trace_iterations = command_line.intFlag("trace");
   if ( command_line.flagPresent("trace_cuts") ) trace_cuts = true;
   if ( command_line.flagPresent("solution") ) show_solution = true;
   return true;
@@ -73,4 +92,4 @@ void printOptions() {
        << endl;
 }
 
-//  [Last modified: 2018 02 27 at 22:09:56 GMT]
+//  [Last modified: 2018 03 01 at 22:15:41 GMT]
